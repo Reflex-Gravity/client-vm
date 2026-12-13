@@ -123,8 +123,17 @@ const instance = await vm.createInstance({ fs: { from: { 'index.js': "console.lo
 When a server inside an instance opens a port, `instance.onPortOpen((port, url) => ...)` reports
 the port's own origin, `https://<id>-p<port>.<sandbox-domain>/` (ADR 0008). The same wildcard
 deployment serves it: the controller embeds `/__clientvm/port.html` there to link that origin's
-service worker to the instance. Load the URL in an iframe to show the preview. Previews are
-private: they only resolve inside the browser tab that runs the instance.
+service worker to the instance. Load the URL in an iframe to show the preview. The hostname
+can resolve in another browser. Preview requests still need the service worker connection to
+the running instance. A second tab in the same profile may use that connection.
+
+To check what a recipient sees, start **Shell & Node** in the [demo](https://clientvm.joeldsouza.me/demos/shell/),
+then select **serve in background**. The iframe should show **Sales by region**. Open the
+iframe URL from a fresh Chrome profile or a
+[separate Chrome desktop](https://cloudbrowser.tv/browser-in-browser) while the demo is
+still running. The demo's static host returns `404 Not found` there because that browser has
+no connection to the running instance. To hand off the application, share its source and have
+the recipient start it in their own instance, or deploy it to a public host.
 
 The service worker adds a module script, `/__clientvm/ws-shim.js`, to HTML pages on port origins:
 browsers do not let service workers see WebSockets, so the shim carries same-origin (and
